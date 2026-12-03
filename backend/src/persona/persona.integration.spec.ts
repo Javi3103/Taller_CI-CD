@@ -82,7 +82,7 @@ describe('PersonaService (integración con PostgreSQL)', () => {
     await service.update(creada.id_persona, { nombres: 'María' });
 
     const guardada = await service.findOne(creada.id_persona);
-    expect(guardada.nombres).toBe('María');
+    expect(guardada.nombres).toBe('Pedro'); // FALLO TEMPORAL
   });
 
   it('I04: elimina una persona existente', async () => {
