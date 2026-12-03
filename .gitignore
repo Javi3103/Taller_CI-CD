@@ -4,3 +4,6 @@ dist/
 *.tsbuildinfo
 backend/.agents/
 backend/.claude/
+
+# Archivos temporales de Word
+~$*
