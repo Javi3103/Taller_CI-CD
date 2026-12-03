@@ -113,7 +113,7 @@ describe('PersonaService', () => {
       const resultado = await service.findAll();
 
       // ASSERT
-      expect(resultado).toEqual([crearPersona()]); // FALLO TEMPORAL
+      expect(resultado).toEqual([]);
     });
   });
 
