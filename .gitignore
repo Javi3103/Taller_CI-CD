@@ -1,0 +1,9 @@
+.env
+node_modules/
+dist/
+*.tsbuildinfo
+backend/.agents/
+backend/.claude/
+
+# Archivos temporales de Word
+~$*
