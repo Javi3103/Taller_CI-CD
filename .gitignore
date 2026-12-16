@@ -7,3 +7,11 @@ backend/.claude/
 
 # Archivos temporales de Word
 ~$*
+
+lab04-kit/
+
+*.lab04.bak
+
+backend/coverage/
+
+Deber_Laboratorio04_Verificacion.pdf
