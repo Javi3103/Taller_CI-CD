@@ -1,0 +1,24 @@
+{
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": "test/auth\\.e2e-spec\\.ts$",
+  "moduleFileExtensions": ["ts", "js", "json"],
+  "extensionsToTreatAsEsm": [".ts"],
+  "moduleNameMapper": { "^(\\.{1,2}/.*)\\.js$": "$1" },
+  "transform": {
+    "^.+\\.ts$": [
+      "ts-jest",
+      {
+        "useESM": true,
+        "tsconfig": {
+          "module": "nodenext",
+          "moduleResolution": "nodenext",
+          "isolatedModules": true,
+          "experimentalDecorators": true,
+          "emitDecoratorMetadata": true
+        }
+      }
+    ]
+  },
+  "maxWorkers": 1
+}

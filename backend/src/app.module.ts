@@ -5,6 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PersonaModule } from './persona/persona.module.js';
+import { RolModule } from './rol/rol.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,11 +21,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        host: 'localhost',
-        port: 5434,
-        username: 'biblioteca',
+        host: config.get<string>('DB_HOST') ?? 'localhost',
+        port: Number(config.get<string>('DB_PORT') ?? 5434),
+        username: config.get<string>('DB_USER') ?? 'biblioteca',
         password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
-        database: 'biblioteca_db',
+        database: config.get<string>('DB_NAME') ?? 'biblioteca_db',
         autoLoadEntities: true,
         synchronize: false,
       }),
@@ -37,6 +39,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'backend',
     }),
     PersonaModule,
+    RolModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
