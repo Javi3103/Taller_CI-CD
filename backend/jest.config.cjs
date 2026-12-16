@@ -9,10 +9,10 @@ module.exports = {
   extensionsToTreatAsEsm: ['.ts'],
   // Los imports del proyecto terminan en ".js" (ESM); Jest debe resolverlos a los .ts.
   moduleNameMapper: {
-    '^(\.{1,2}/.*)\.js$': '$1',
+    '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   transform: {
-    '^.+\.ts$': [
+    '^.+\\.ts$': [
       'ts-jest',
       {
         useESM: true,

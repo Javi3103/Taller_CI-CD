@@ -1,4 +1,4 @@
-name: CI - Backend Persona
+name: CI - Backend Biblioteca
 
 on:
   push:
@@ -33,8 +33,8 @@ jobs:
       - name: Analisis estatico con ESLint
         run: npm run lint
 
-      - name: Pruebas unitarias y cobertura de PersonaService
-        run: npm test -- --runInBand --coverage --collectCoverageFrom=src/persona/persona.service.ts --runTestsByPath src/persona/persona.service.spec.ts
+      - name: Pruebas unitarias y cobertura (Persona, Rol y Auth)
+        run: npm test -- --runInBand --coverage --testPathIgnorePatterns integration --collectCoverageFrom="src/**/*.service.ts" --collectCoverageFrom=src/auth/roles.guard.ts --collectCoverageFrom=src/auth/jwt.strategy.ts
 
       - name: Compilar backend NestJS
         run: npm run build
@@ -43,7 +43,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cobertura-persona
+          name: cobertura-backend
           path: backend/coverage/
           if-no-files-found: warn
 
@@ -83,5 +83,65 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Ejecutar pruebas de integracion
+      - name: Ejecutar pruebas de integracion (Persona y Rol)
         run: npm run test:integration
+
+  integrar-auth:
+    needs: integracion-postgresql
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5434'
+      DB_USER: biblioteca
+      DB_NAME: biblioteca_test
+      POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      # Valores exclusivos del CI: no son los secretos reales del .env local.
+      JWT_SECRET: ci_jwt_exclusivo_para_pruebas_2026
+      OTP_PEPPER: ci_otp_exclusivo_para_pruebas_2026
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: biblioteca_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca -d biblioteca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar base de autenticacion
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+          sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/schema.sql
+          psql -h 127.0.0.1 -p 5434 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/schema.sql
+          psql -h 127.0.0.1 -p 5434 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+
+      - name: Pruebas unitarias OTP
+        run: npm test -- --runInBand --runTestsByPath src/auth/codigo.service.spec.ts
+
+      - name: Pruebas HTTP de autenticacion y autorizacion
+        run: npm run test:e2e:lab04

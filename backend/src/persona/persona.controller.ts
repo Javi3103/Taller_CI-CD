@@ -1,9 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { PersonaService } from './persona.service.js';
 import { CreatePersonaDto } from './dto/create-persona.dto.js';
 import { UpdatePersonaDto } from './dto/update-persona.dto.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 
+// Todo el CRUD de Persona exige JWT válido (401 si falta) y rol ADMINISTRADOR (403 si no lo tiene).
 @Controller('persona')
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('ADMINISTRADOR')
 export class PersonaController {
   constructor(private readonly personaService: PersonaService) {}
 
